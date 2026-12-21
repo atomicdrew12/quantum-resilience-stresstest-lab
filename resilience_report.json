@@ -1,0 +1,695 @@
+{
+  "report_title": "Cloud Supply Chain Resilience Stress-Test Report",
+  "scenario": "Cloud Supply Chain",
+  "generated_utc": "2026-12-21T22:30:54Z",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "macOS-12.7.6-x86_64-i386-64bit-Mach-O",
+    "qiskit": "2.6.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "network": {
+    "node_count": 8,
+    "edge_count": 27,
+    "nodes": [
+      {
+        "id": 0,
+        "short_name": "IDP",
+        "name": "Identity Provider (IdP / SSO)",
+        "role": "Authenticates developers, pipelines, and admins across the supply chain",
+        "base_impact": 85,
+        "control_name": "Phishing-resistant MFA + conditional access for IdP/SSO",
+        "control_cost": 8,
+        "nist_csf_2_0": [
+          "PR.IR-01"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Privilege Restriction"
+      },
+      {
+        "id": 1,
+        "short_name": "CICD",
+        "name": "CI/CD Build Pipeline (Build & Artifact Signer)",
+        "role": "Builds, tests, and signs release artifacts",
+        "base_impact": 75,
+        "control_name": "Isolated ephemeral runners + signed provenance (SLSA-style)",
+        "control_cost": 5,
+        "nist_csf_2_0": [
+          "PR.IR-01"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Segmentation"
+      },
+      {
+        "id": 2,
+        "short_name": "REGISTRY",
+        "name": "Artifact & Container Registry",
+        "role": "Stores signed build artifacts and container images for deployment",
+        "base_impact": 70,
+        "control_name": "Immutable tags + signature verification on pull",
+        "control_cost": 4,
+        "nist_csf_2_0": [
+          "PR.IR-03"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Substantiated Integrity"
+      },
+      {
+        "id": 3,
+        "short_name": "CONTROL",
+        "name": "Cloud Control Plane (Production IAM / Orchestrator)",
+        "role": "Deploys and orchestrates production workloads and IAM policy",
+        "base_impact": 95,
+        "control_name": "Break-glass accounts + least-privilege IAM + config drift guard",
+        "control_cost": 7,
+        "nist_csf_2_0": [
+          "PR.IR-01"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Coordinated Protection"
+      },
+      {
+        "id": 4,
+        "short_name": "VAULT",
+        "name": "Immutable Backup & Key Vault",
+        "role": "Holds signing keys, secrets, and immutable backups for recovery",
+        "base_impact": 80,
+        "control_name": "Immutable, offline-replicated backups + key escrow restore test",
+        "control_cost": 5,
+        "nist_csf_2_0": [
+          "RC.RP-03",
+          "RC.RP-05"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Redundancy"
+      },
+      {
+        "id": 5,
+        "short_name": "EDGE",
+        "name": "Edge API Gateway (WAF / Ingress)",
+        "role": "Customer-facing ingress, WAF filtering, and API routing",
+        "base_impact": 80,
+        "control_name": "Multi-region active-active ingress + WAF failover",
+        "control_cost": 4,
+        "nist_csf_2_0": [
+          "PR.IR-04"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Redundancy"
+      },
+      {
+        "id": 6,
+        "short_name": "DNSNTP",
+        "name": "DNS & Time Sync (DNS / NTP)",
+        "role": "Name resolution and time synchronization for TLS, tokens, and logs",
+        "base_impact": 65,
+        "control_name": "Secondary DNS provider + DNSSEC + redundant authenticated NTP",
+        "control_cost": 6,
+        "nist_csf_2_0": [
+          "PR.IR-03"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Diversity"
+      },
+      {
+        "id": 7,
+        "short_name": "SIEM",
+        "name": "Telemetry & SIEM (Logging / Detection)",
+        "role": "Collects logs and detects supply-chain compromise",
+        "base_impact": 50,
+        "control_name": "Tamper-evident centralized logging + detection health alerts",
+        "control_cost": 3,
+        "nist_csf_2_0": [
+          "RC.RP-01"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Analytic Monitoring"
+      }
+    ],
+    "edges": [
+      {
+        "source": "IDP",
+        "target": "CICD",
+        "weight": 0.7
+      },
+      {
+        "source": "IDP",
+        "target": "REGISTRY",
+        "weight": 0.5
+      },
+      {
+        "source": "IDP",
+        "target": "CONTROL",
+        "weight": 0.8
+      },
+      {
+        "source": "IDP",
+        "target": "VAULT",
+        "weight": 0.6
+      },
+      {
+        "source": "IDP",
+        "target": "EDGE",
+        "weight": 0.4
+      },
+      {
+        "source": "IDP",
+        "target": "SIEM",
+        "weight": 0.3
+      },
+      {
+        "source": "CICD",
+        "target": "REGISTRY",
+        "weight": 0.9
+      },
+      {
+        "source": "CICD",
+        "target": "VAULT",
+        "weight": 0.3
+      },
+      {
+        "source": "REGISTRY",
+        "target": "CONTROL",
+        "weight": 0.85
+      },
+      {
+        "source": "REGISTRY",
+        "target": "EDGE",
+        "weight": 0.5
+      },
+      {
+        "source": "CONTROL",
+        "target": "REGISTRY",
+        "weight": 0.3
+      },
+      {
+        "source": "CONTROL",
+        "target": "VAULT",
+        "weight": 0.4
+      },
+      {
+        "source": "CONTROL",
+        "target": "EDGE",
+        "weight": 0.7
+      },
+      {
+        "source": "CONTROL",
+        "target": "SIEM",
+        "weight": 0.4
+      },
+      {
+        "source": "VAULT",
+        "target": "CICD",
+        "weight": 0.5
+      },
+      {
+        "source": "VAULT",
+        "target": "CONTROL",
+        "weight": 0.6
+      },
+      {
+        "source": "EDGE",
+        "target": "CONTROL",
+        "weight": 0.3
+      },
+      {
+        "source": "EDGE",
+        "target": "SIEM",
+        "weight": 0.3
+      },
+      {
+        "source": "DNSNTP",
+        "target": "IDP",
+        "weight": 0.6
+      },
+      {
+        "source": "DNSNTP",
+        "target": "CICD",
+        "weight": 0.4
+      },
+      {
+        "source": "DNSNTP",
+        "target": "REGISTRY",
+        "weight": 0.5
+      },
+      {
+        "source": "DNSNTP",
+        "target": "CONTROL",
+        "weight": 0.6
+      },
+      {
+        "source": "DNSNTP",
+        "target": "VAULT",
+        "weight": 0.4
+      },
+      {
+        "source": "DNSNTP",
+        "target": "EDGE",
+        "weight": 0.7
+      },
+      {
+        "source": "DNSNTP",
+        "target": "SIEM",
+        "weight": 0.5
+      },
+      {
+        "source": "SIEM",
+        "target": "CICD",
+        "weight": 0.2
+      },
+      {
+        "source": "SIEM",
+        "target": "CONTROL",
+        "weight": 0.2
+      }
+    ]
+  },
+  "choke_point_ranking": [
+    {
+      "id": 6,
+      "short_name": "DNSNTP",
+      "name": "DNS & Time Sync (DNS / NTP)",
+      "solo_blast_radius": 308.1,
+      "affected_count": 8,
+      "cascade_depth": 1,
+      "weighted_out_degree": 3.7,
+      "weighted_in_degree": 0,
+      "choke_score": 0.9912,
+      "rank": 1
+    },
+    {
+      "id": 0,
+      "short_name": "IDP",
+      "name": "Identity Provider (IdP / SSO)",
+      "solo_blast_radius": 312.0052,
+      "affected_count": 7,
+      "cascade_depth": 2,
+      "weighted_out_degree": 3.3,
+      "weighted_in_degree": 0.6,
+      "choke_score": 0.9676,
+      "rank": 2
+    },
+    {
+      "id": 1,
+      "short_name": "CICD",
+      "name": "CI/CD Build Pipeline (Build & Artifact Signer)",
+      "solo_blast_radius": 237.1629,
+      "affected_count": 6,
+      "cascade_depth": 3,
+      "weighted_out_degree": 1.2,
+      "weighted_in_degree": 1.8,
+      "choke_score": 0.6294,
+      "rank": 3
+    },
+    {
+      "id": 3,
+      "short_name": "CONTROL",
+      "name": "Cloud Control Plane (Production IAM / Orchestrator)",
+      "solo_blast_radius": 215.4875,
+      "affected_count": 6,
+      "cascade_depth": 2,
+      "weighted_out_degree": 1.8,
+      "weighted_in_degree": 3.35,
+      "choke_score": 0.6294,
+      "rank": 4
+    },
+    {
+      "id": 2,
+      "short_name": "REGISTRY",
+      "name": "Artifact & Container Registry",
+      "solo_blast_radius": 212.7931,
+      "affected_count": 6,
+      "cascade_depth": 3,
+      "weighted_out_degree": 1.35,
+      "weighted_in_degree": 2.2,
+      "choke_score": 0.5869,
+      "rank": 5
+    },
+    {
+      "id": 4,
+      "short_name": "VAULT",
+      "name": "Immutable Backup & Key Vault",
+      "solo_blast_radius": 216.0298,
+      "affected_count": 6,
+      "cascade_depth": 2,
+      "weighted_out_degree": 1.1,
+      "weighted_in_degree": 1.7,
+      "choke_score": 0.5739,
+      "rank": 6
+    },
+    {
+      "id": 5,
+      "short_name": "EDGE",
+      "name": "Edge API Gateway (WAF / Ingress)",
+      "solo_blast_radius": 131.714,
+      "affected_count": 5,
+      "cascade_depth": 2,
+      "weighted_out_degree": 0.6,
+      "weighted_in_degree": 2.3,
+      "choke_score": 0.3442,
+      "rank": 7
+    },
+    {
+      "id": 7,
+      "short_name": "SIEM",
+      "name": "Telemetry & SIEM (Logging / Detection)",
+      "solo_blast_radius": 100.7195,
+      "affected_count": 6,
+      "cascade_depth": 2,
+      "weighted_out_degree": 0.4,
+      "weighted_in_degree": 1.5,
+      "choke_score": 0.2584,
+      "rank": 8
+    }
+  ],
+  "worst_case_two_node_failure": {
+    "classical_exact": {
+      "pair": [
+        0,
+        6
+      ],
+      "label": "IDP + DNSNTP",
+      "blast_radius": 400.7373,
+      "pairs_evaluated": 28,
+      "runtime_s": 0.0011901740217581391
+    },
+    "qaoa": {
+      "pair": [
+        0,
+        6
+      ],
+      "label": "IDP + DNSNTP",
+      "blast_radius": 400.7373,
+      "approximation_ratio": 1.0,
+      "probability_optimal": 0.022422,
+      "probability_selected": 0.022422,
+      "probability_mass_valid_pairs": 0.60162,
+      "most_probable_bitstring": "01000001",
+      "most_probable_hamming_weight": 2,
+      "matches_classical": true,
+      "gammas": [
+        2.287994,
+        0.409394
+      ],
+      "betas": [
+        0.649824,
+        -0.347366
+      ],
+      "runtime_s": 46.08938379504252,
+      "circuit": {
+        "qubits": 8,
+        "layers_p": 2,
+        "depth": 31,
+        "depth_decomposed": 83,
+        "gate_counts": {
+          "cx": 112,
+          "rz": 56,
+          "p": 16,
+          "r": 16,
+          "u": 8,
+          "barrier": 3
+        }
+      }
+    },
+    "simulation": {
+      "failed_nodes": [
+        "IDP",
+        "DNSNTP"
+      ],
+      "hardened_nodes": [],
+      "node_impacts": {
+        "IDP": 85.0,
+        "CICD": 44.625,
+        "REGISTRY": 31.8622,
+        "CONTROL": 64.6,
+        "VAULT": 40.8,
+        "EDGE": 47.6,
+        "DNSNTP": 65.0,
+        "SIEM": 21.25
+      },
+      "node_degradation": {
+        "IDP": 1.0,
+        "CICD": 0.595,
+        "REGISTRY": 0.455175,
+        "CONTROL": 0.68,
+        "VAULT": 0.51,
+        "EDGE": 0.595,
+        "DNSNTP": 1.0,
+        "SIEM": 0.425
+      },
+      "affected_nodes": [
+        "IDP",
+        "CICD",
+        "REGISTRY",
+        "CONTROL",
+        "VAULT",
+        "EDGE",
+        "DNSNTP",
+        "SIEM"
+      ],
+      "total_blast_radius": 400.7373,
+      "cascade_depth": 2
+    },
+    "top_pairs": [
+      {
+        "pair": [
+          0,
+          6
+        ],
+        "label": "IDP + DNSNTP",
+        "blast_radius": 400.7373
+      },
+      {
+        "pair": [
+          1,
+          6
+        ],
+        "label": "CICD + DNSNTP",
+        "blast_radius": 385.4577
+      },
+      {
+        "pair": [
+          2,
+          6
+        ],
+        "label": "REGISTRY + DNSNTP",
+        "blast_radius": 368.5375
+      },
+      {
+        "pair": [
+          4,
+          6
+        ],
+        "label": "VAULT + DNSNTP",
+        "blast_radius": 367.275
+      },
+      {
+        "pair": [
+          0,
+          1
+        ],
+        "label": "IDP + CICD",
+        "blast_radius": 364.068
+      }
+    ],
+    "pairs_evaluated": 28
+  },
+  "optimal_hardening_plan": {
+    "budget": 10,
+    "controls_selected": 2,
+    "classical_exact": {
+      "pair": [
+        2,
+        6
+      ],
+      "label": "REGISTRY + DNSNTP",
+      "cost": 10,
+      "within_budget": true,
+      "avg_reduction": 141.4228,
+      "worst_case_before": 400.7373,
+      "worst_case_after": 315.7017,
+      "worst_case_after_any_pair": 339.5837,
+      "avg_all_pairs_before": 312.4613,
+      "avg_all_pairs_after": 235.0891,
+      "pairs_evaluated": 28,
+      "feasible_pairs": 14,
+      "runtime_s": 0.09574799297843128
+    },
+    "qaoa": {
+      "pair": [
+        2,
+        6
+      ],
+      "label": "REGISTRY + DNSNTP",
+      "cost": 10,
+      "within_budget": true,
+      "avg_reduction": 141.4228,
+      "approximation_ratio": 1.0,
+      "probability_optimal": 0.030269,
+      "probability_selected": 0.030269,
+      "probability_mass_feasible_pairs": 0.372759,
+      "most_probable_bitstring": "10000000",
+      "most_probable_hamming_weight": 1,
+      "matches_classical": true,
+      "gammas": [
+        2.206889,
+        0.423107
+      ],
+      "betas": [
+        0.431833,
+        -0.277126
+      ],
+      "runtime_s": 38.31120373000158,
+      "circuit": {
+        "qubits": 8,
+        "layers_p": 2,
+        "depth": 31,
+        "depth_decomposed": 83,
+        "gate_counts": {
+          "cx": 112,
+          "rz": 56,
+          "p": 16,
+          "r": 16,
+          "u": 8,
+          "barrier": 3
+        }
+      }
+    },
+    "unconstrained_best": {
+      "pair": [
+        0,
+        6
+      ],
+      "label": "IDP + DNSNTP",
+      "cost": 14,
+      "avg_reduction": 144.7468,
+      "within_budget": false
+    },
+    "budget_constraint_binding": true,
+    "controls": [
+      {
+        "node": "REGISTRY",
+        "node_name": "Artifact & Container Registry",
+        "control_name": "Immutable tags + signature verification on pull",
+        "control_cost": 4,
+        "nist_csf_2_0": [
+          "PR.IR-03"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Substantiated Integrity"
+      },
+      {
+        "node": "DNSNTP",
+        "node_name": "DNS & Time Sync (DNS / NTP)",
+        "control_name": "Secondary DNS provider + DNSSEC + redundant authenticated NTP",
+        "control_cost": 6,
+        "nist_csf_2_0": [
+          "PR.IR-03"
+        ],
+        "nist_sp_800_160_v2_r1_technique": "Diversity"
+      }
+    ],
+    "scenarios_evaluated": [
+      {
+        "pair": [
+          0,
+          6
+        ],
+        "label": "IDP + DNSNTP",
+        "blast_radius": 400.7373
+      },
+      {
+        "pair": [
+          1,
+          6
+        ],
+        "label": "CICD + DNSNTP",
+        "blast_radius": 385.4577
+      },
+      {
+        "pair": [
+          2,
+          6
+        ],
+        "label": "REGISTRY + DNSNTP",
+        "blast_radius": 368.5375
+      },
+      {
+        "pair": [
+          4,
+          6
+        ],
+        "label": "VAULT + DNSNTP",
+        "blast_radius": 367.275
+      },
+      {
+        "pair": [
+          0,
+          1
+        ],
+        "label": "IDP + CICD",
+        "blast_radius": 364.068
+      }
+    ]
+  },
+  "before_after": {
+    "hardening_plan": "REGISTRY + DNSNTP",
+    "plan_cost": 10,
+    "budget": 10,
+    "worst_case_scenario": "IDP + DNSNTP",
+    "worst_case_blast_radius_before": 400.7373,
+    "worst_case_blast_radius_after": 315.7017,
+    "worst_case_reduction_pct": 21.22,
+    "top_scenarios_avg_before": 377.2151,
+    "top_scenarios_avg_after": 235.7923,
+    "top_scenarios_avg_reduction_pct": 37.49,
+    "worst_case_any_pair_after_hardening": 339.5837,
+    "worst_pair_after_hardening": "IDP + CONTROL",
+    "residual_risk_reduction_pct": 15.26,
+    "per_scenario": [
+      {
+        "scenario": "IDP + DNSNTP",
+        "before": 400.7373,
+        "after": 315.7017,
+        "reduction_pct": 21.22
+      },
+      {
+        "scenario": "CICD + DNSNTP",
+        "before": 385.4577,
+        "after": 185.66,
+        "reduction_pct": 51.83
+      },
+      {
+        "scenario": "REGISTRY + DNSNTP",
+        "before": 368.5375,
+        "after": 111.9134,
+        "reduction_pct": 69.63
+      },
+      {
+        "scenario": "VAULT + DNSNTP",
+        "before": 367.275,
+        "after": 239.1036,
+        "reduction_pct": 34.9
+      },
+      {
+        "scenario": "IDP + CICD",
+        "before": 364.068,
+        "after": 326.583,
+        "reduction_pct": 10.3
+      }
+    ]
+  },
+  "framework_mappings": {
+    "nist_csf_2_0": {
+      "PR.IR-01": "Networks and environments are protected from unauthorized logical access and usage",
+      "PR.IR-03": "Mechanisms are implemented to achieve resilience requirements in normal and adverse situations",
+      "PR.IR-04": "Adequate resource capacity to ensure availability is maintained",
+      "RC.RP-01": "The recovery portion of the incident response plan is executed once initiated",
+      "RC.RP-03": "The integrity of backups and other restoration assets is verified before use",
+      "RC.RP-05": "The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed"
+    },
+    "nist_sp_800_160_v2": "NIST SP 800-160 Vol. 2 Rev. 1, Developing Cyber-Resilient Systems",
+    "techniques_used": [
+      "Analytic Monitoring",
+      "Coordinated Protection",
+      "Diversity",
+      "Privilege Restriction",
+      "Redundancy",
+      "Segmentation",
+      "Substantiated Integrity"
+    ]
+  },
+  "runtime_s": 84.643
+}
